@@ -4,12 +4,13 @@
 
 # iPod-Playlist-Sync
 
-把**网易云音乐**的歌单和「我喜欢的音乐」下载到电脑，再同步进 **iPod Classic**。
+把**WYY音乐**的歌单和「我喜欢的音乐」下载到电脑，再同步进 **iPod Classic**。
+注意：本项目仅适配了单一型号（A1238），其他型号参考项目[iOpenPod](https://github.com/TheRealSavi/iOpenPod) 适配。
 
 命令行 + 中文桌面端（Flutter），扫码登录即可用，不依赖 iTunes。
 
 > 为什么需要它：iPod Classic 在 macOS 10.15 之后被移除了支持，Windows 上的 iTunes 也早停了；
-> 而网易云下载下来的歌（FLAC 无标签、m4a 是加密容器、VIP 曲目只给 30 秒试听）也不能直接
+> 而WYY下载下来的歌（FLAC 无标签、m4a 是加密容器、VIP 曲目只给 30 秒试听）也不能直接
 > 丢进 iPod。中间这一段——**格式转换、标签与封面补全、写进 iTunesDB、算对校验签名**——
 > 是这个项目在做的事。
 
@@ -30,7 +31,7 @@
 
 ## 能做什么
 
-* 把网易云歌单 / 「我喜欢的音乐」下载到电脑
+* 把WYY歌单 / 「我喜欢的音乐」下载到电脑
 * 同步时**按在线歌单在 iPod 上建同名播放列表**并填好曲子
 * 在 iPod 上管理播放列表：新建、改名、删除、加歌进来、移出
 * 把电脑上的本地音乐导进 iPod
@@ -43,8 +44,8 @@
 去 [Releases](https://github.com/Cle2333/iPod-Playlist-Sync/releases) 下
 `iPod-Playlist-Sync-v*-windows-x64.zip`，解压，双击 `ipod_manager.exe`。
 
-**不需要装任何东西**——Python 运行时、node 运行时、网易云 API 都在包里，也不需要联网初始化。
-（包约 99 MB：里面带着 CPython 3.13 和 Node 22 两个运行时，以及网易云 API 那一整套。）
+**不需要装任何东西**——Python 运行时、node 运行时、WYY API 都在包里，也不需要联网初始化。
+（包约 99 MB：里面带着 CPython 3.13 和 Node 22 两个运行时，以及WYY API 那一整套。）
 
 数据都在 `%APPDATA%\com.example\ipod_manager\data\.ncm\`：
 
@@ -63,7 +64,7 @@
 ## 快速开始
 
 1. 双击 `ipod_manager.exe`
-2. 「设置」→ 登录网易云（扫码）
+2. 「设置」→ 登录WYY（扫码）
 3. 插上 iPod，等它出现在「此电脑」里
 4. 「歌单」页挑歌 → 下载 → 同步；或在「iPod 音乐管理」页整理设备上的歌与播放列表
 5. 传的过程中看「**进度**」页：它显示当前阶段（读取歌单 → 下载到本地 → 写入 iPod →
@@ -76,7 +77,7 @@
 
 | 环节 | 难点 | 这个项目怎么处理 |
 | --- | --- | --- |
-| 拿到歌 | 网易云没有官方批量下载；直连 API 要处理登录态、音质档位、风控 | 本地起 [api-enhanced](https://github.com/Binaryify/NeteaseCloudMusicApi) 取数据，下载器**严格串行 + 限速** |
+| 拿到歌 | WYY没有官方批量下载；直连 API 要处理登录态、音质档位、风控 | 本地起 [api-enhanced](https://github.com/Binaryify/NeteaseCloudMusicApi) 取数据，下载器**严格串行 + 限速** |
 | 文件变成能播的 | FLAC 无标签、m4a 是加密容器、部分曲目只给 30 秒试听 | 补标签+内嵌封面、必要时 ffmpeg 转码、**下载后比对时长揪出试听片段** |
 | 写进 iPod | iTunesDB 是私有二进制格式；HASH58 签名算错，iPod 会判定"数据库损坏"并重建 | 裁剪复用 [iOpenPod](https://github.com/TheRealSavi/iOpenPod) 内核，写入前后各一道校验 |
 | 好用 | 命令行记不住参数，同步状况看不见 | 中文桌面端，每首歌标出「未下载 / 已下载 / 已同步」 |
@@ -129,7 +130,7 @@ uv run python tools/package_release.py --version 0.3.0
 
 `--ipod` 省略时会自动扫描盘符找 iPod；找不到或有多台时才需手动指定（如 `--ipod D:\`）。
 
-三个入口：**`ipod`** 管设备本身，**`ipod-sync`** 管网易云（`plan`/`download`/`push`/`login`/`status`），
+三个入口：**`ipod`** 管设备本身，**`ipod-sync`** 管WYY（`plan`/`download`/`push`/`login`/`status`），
 **`ipod-web`** 是桌面端的后端（一般由 app 自动拉起）。
 
 ## 测试
@@ -150,13 +151,13 @@ cd app && flutter test        # 桌面端
 
 ```
 src/iopenpod/     裁剪自 iOpenPod 的内核（iTunesDB / ArtworkDB / HASH58 / FAT32 安全写入）
-src/ipod_cli/     自写部分：设备操作、导入导出、网易云同步
-  ncm/server.py   拉起并收掉自带的网易云 API 子进程（含孤儿防护）
+src/ipod_cli/     自写部分：设备操作、导入导出、WYY同步
+  ncm/server.py   拉起并收掉自带的WYY API 子进程（含孤儿防护）
 src/ipod_web/     FastAPI 后端：路由 + 单线程作业队列
   paths.py        数据目录推导与迁移
 app/              Flutter 桌面端
   python/main.py  嵌入模式入口（serious_python 在独立线程里跑它）
-  node/launcher.js 自带网易云 API 的启动器（父进程看门狗）
+  node/launcher.js 自带WYY API 的启动器（父进程看门狗）
 tests/            后端测试    app/test/  桌面端测试
 tools/            构建与验证脚本
 docs/             技术文档（见下）
@@ -168,7 +169,7 @@ docs/             技术文档（见下）
 
 | 文档 | 内容 |
 | --- | --- |
-| [网易云 → iPod 同步方案](docs/网易云%20→%20iPod%20同步方案.md) | 全链路实测：可下载率、音质档位陷阱、限速表现、真机验证记录 |
+| [WYY → iPod 同步方案](docs/WYY%20→%20iPod%20同步方案.md) | 全链路实测：可下载率、音质档位陷阱、限速表现、真机验证记录 |
 | [iPod 存储原理与 HASH58 签名](docs/iPod%20存储原理与%20HASH58%20签名.md) | iTunesDB/ArtworkDB 二进制布局、签名算法、FAT32 写入注意事项 |
 | [ipod-cli 精简版 iPod 工具](docs/ipod-cli%20精简版%20iPod%20工具.md) | 命令行工具的设计与用法 |
 | [iOpenPod 源码架构](docs/iOpenPod%20源码架构.md) | 上游结构，以及裁掉了什么、为什么 |
@@ -179,7 +180,7 @@ docs/             技术文档（见下）
 ## 常见问题
 
 **音质有哪些档位？** 三档：标准 (128k) / 极高 (320k) / 无损 (FLAC)，默认 320k。
-网易云的 `hires` / `jymaster` / `jyeffect` **故意不提供**——那是 24bit+ 或空间音频，
+WYY的 `hires` / `jymaster` / `jyeffect` **故意不提供**——那是 24bit+ 或空间音频，
 iPod Classic 播不了，下下来也是废文件。请求无损拿不到时会**往下**退到 320k，
 绝不往上够。按无损全库算约 144 GB，80GB 的机器装不下；320k 约 40 GB，装得下。
 
@@ -192,7 +193,7 @@ ffmpeg -i "某首歌.flac" -af loudnorm=print_format=json -f null - 2>&1 | grep 
 
 `input_tp` **超过 0 dBTP 就是音源已经削波**，波形在混音阶段被推过了上限，低音
 那一段最先被削平——这个失真从下载的那一刻就存在了，跟 iPod 和本工具都无关。
-实测 8 首随机抽的网易云曲目里 **6 首超过 0**，响度普遍在 -7 ~ -13 LUFS（压得
+实测 8 首随机抽的WYY曲目里 **6 首超过 0**，响度普遍在 -7 ~ -13 LUFS（压得
 很狠的现代母带；流媒体平台一般以 -14 为标准）。
 
 无损会比 320k "好一点"，因为**两者是同一个已经削了的母带**：无损是原样，
@@ -200,7 +201,7 @@ ffmpeg -i "某首歌.flac" -af loudnorm=print_format=json -f null - 2>&1 | grep 
 ——**二次削波**。
 
 能做的：① 关掉 iPod 的 EQ（往低频加增益会削得更狠）和 Sound Check；② 换个
-低频量少的耳机试试；③ 同一首歌在网易云上常有多个版本（原版/重制/不同专辑），
+低频量少的耳机试试；③ 同一首歌在WYY上常有多个版本（原版/重制/不同专辑），
 母带不一样，换个版本可能就干净了。
 
 **这个工具会不会动我的音频？** 不会。`mp3` / `m4a` / `wav` 这些 iPod 原生格式
@@ -217,7 +218,7 @@ ffmpeg -i "某首歌.flac" -af loudnorm=print_format=json -f null - 2>&1 | grep 
 | 项目 | 用在哪 | 许可 |
 | --- | --- | --- |
 | [iOpenPod](https://github.com/TheRealSavi/iOpenPod) | iTunesDB / ArtworkDB 读写、HASH58 签名、FAT32 安全写入 | MIT |
-| [api-enhanced](https://github.com/Binaryify/NeteaseCloudMusicApi) | 本地网易云 API（随发行版打包） | MIT |
+| [api-enhanced](https://github.com/Binaryify/NeteaseCloudMusicApi) | 本地WYY API（随发行版打包） | MIT |
 | [serious-python](https://github.com/flet-dev/serious-python) | 把 CPython 嵌进桌面应用 | Apache-2.0 |
 | [mutagen](https://github.com/quodlibet/mutagen) | 读写音频标签 | GPL-2.0 |
 | [pycryptodome](https://github.com/Legrandin/pycryptodome) | HASH58 派生密钥的 AES | BSD-2 |
